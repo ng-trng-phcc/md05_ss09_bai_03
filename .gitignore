@@ -1,0 +1,14 @@
+.gradle/
+build/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+*.iml
+postgres-data/
+*.jks
+*.keystore
+*.pem
+*.key

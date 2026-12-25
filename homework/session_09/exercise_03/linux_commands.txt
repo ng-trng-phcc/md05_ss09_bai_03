@@ -1,0 +1,77 @@
+# Chronological command record — Module 05 / Session 09 / Exercise 03
+# Shell/tool calls are grouped by environment. Auth values and disposable password arguments are intentionally redacted.
+
+[Physical workstation — preflight]
+cat /etc/os-release
+git --version
+gh --version
+gh auth status
+gh api user --jq .login
+glab --version
+glab auth status
+java -version
+free -h
+df -h /home/white_ember /tmp/opencode
+docker version
+docker info --format '{{json .}}'
+
+[Physical workstation — source/project discovery]
+git -C /home/white_ember/DevOps-Lab/md05_ss09_bai_01 rev-parse HEAD
+git -C /home/white_ember/DevOps-Lab/md05_ss09_bai_01 status --porcelain
+gh repo list ng-trng-phcc --limit 150 --json name,description
+glab api user --jq '{username:.username,id:.id}'
+glab api namespaces?search=ng-trng-phcc
+glab api projects/ng-trng-phcc%2Fmd05_ss09_bai_01
+glab api projects/90738449/runners
+glab api namespaces/151359295
+# Registry manifest GETs (anonymous Docker Hub pull token; not retained in repository):
+GET https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/gradle:pull
+GET https://registry-1.docker.io/v2/library/gradle/manifests/9.5.1-jdk17
+GET https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/postgres:pull
+GET https://registry-1.docker.io/v2/library/postgres/manifests/14-alpine
+
+glab api projects POST name=md05_ss09_bai_03 path=md05_ss09_bai_03 namespace_id=151359295 visibility=private initialize_with_readme=false
+git init -b main
+git config user.name 'ng.trgg.phcc'
+git config user.email 'phuockt04062005@gmail.com'
+git remote add origin git@github.com:ng-trng-phcc/md05_ss09_bai_03.git
+git remote add gitlab git@gitlab.com:ng-trng-phcc/md05_ss09_bai_03.git
+
+[Physical workstation — independent temporary rootless Docker Engine]
+DOCKER_HOST=unix:///run/user/1000/docker.sock docker network create rikkei-ss09-bai03-net
+DOCKER_HOST=unix:///run/user/1000/docker.sock docker run -d --name rikkei-ss09-bai03-postgres --network rikkei-ss09-bai03-net --network-alias postgres -e POSTGRES_DB=<disposable> -e POSTGRES_USER=<disposable> -e POSTGRES_PASSWORD=<redacted disposable> --health-cmd='pg_isready -U <disposable> -d <disposable>' --health-interval=2s --health-timeout=2s --health-retries=45 postgres:14-alpine
+
+[Temporary local Gradle container — same Docker network; exact execution must be recorded in integration report after completion]
+DOCKER_HOST=unix:///run/user/1000/docker.sock docker run --rm --network rikkei-ss09-bai03-net -e SPRING_DATASOURCE_URL=<job-local postgres JDBC URL> -e SPRING_DATASOURCE_USERNAME=<disposable> -e SPRING_DATASOURCE_PASSWORD=<redacted disposable> -e SPRING_PROFILES_ACTIVE=ci-test -e JWT_SECRET_KEY=<ephemeral generated, never saved> -v /home/white_ember/DevOps-Lab/md05_ss09_bai_03:/home/gradle/project -w /home/gradle/project gradle:9.5.1-jdk17@sha256:1d769ab80e82b12346e106ad8536a8f659d02167089bebef44448311ee6fb16f bash -lc 'chmod +x ./gradlew && java -version && ./gradlew test && bash scripts/verify-test-results.sh'
+
+[GitLab API — CI lint, project context]
+glab api projects/90740665/ci/lint --method POST --form 'content=<contents of .gitlab-ci.yml>'
+# Initial project-scoped static API call returned valid=true, no errors/warnings. A simulation against the not-yet-created main ref returned `Reference not found`; repeat after push.
+
+[GitLab job environment — configured CI commands]
+java -version
+chmod +x ./gradlew
+export GRADLE_USER_HOME="$CI_PROJECT_DIR/.gradle"
+export JWT_SECRET_KEY="$(head -c 48 /dev/urandom | base64 | tr -d '\n')"
+./gradlew test
+bash scripts/verify-test-results.sh
+./gradlew build -x test
+ls -lh build/libs/
+sha256sum build/libs/*.jar
+bash scripts/verify-artifact.sh build/libs/user-service.jar '<same-build-job-sha256>'
+
+[Pending — execute only when public/private repository and CI compute restrictions permit]
+git add .
+git commit -m '25-12-26 | md05_ss09_bài_03 | implement PostgreSQL integration CI'
+git push -u gitlab main
+# inspect actual pipelines/jobs, GitLab account restrictions, logs, timings, artifacts, and remote artifact checksum
+# optional intentional failing test commit; remove via separate restoration commit, no history rewrite
+# final evidence/docs commit: exact message '25-12-26 | md05_ss09_bài_03'
+git push origin main
+git push gitlab main
+# verify exact final HEADs; create public GitHub repository only after final security review
+# publish ss09-bai-03 GitHub Release only with artifacts fetched from verified remote GitLab job
+
+[Cleanup — assignment-specific resources only; pending local test completion]
+DOCKER_HOST=unix:///run/user/1000/docker.sock docker rm -f rikkei-ss09-bai03-postgres
+DOCKER_HOST=unix:///run/user/1000/docker.sock docker network rm rikkei-ss09-bai03-net

@@ -1,0 +1,57 @@
+default:
+  image: gradle:9.5.1-jdk17@sha256:1d769ab80e82b12346e106ad8536a8f659d02167089bebef44448311ee6fb16f
+  tags:
+    - saas-linux-small-amd64
+  before_script:
+    - java -version
+    - chmod +x ./gradlew
+    - export GRADLE_USER_HOME="$CI_PROJECT_DIR/.gradle"
+
+stages:
+  - test
+  - build
+
+test_job:
+  stage: test
+  timeout: 15 minutes
+  services:
+    - name: postgres:14-alpine
+      alias: postgres
+  variables:
+    # Disposable fixtures only. No host port is published; never reuse elsewhere.
+    POSTGRES_DB: "quickbite_ss09_bai03_test"
+    POSTGRES_USER: "ci_ss09_bai03"
+    POSTGRES_PASSWORD: "ss09-bai03-disposable-only"
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/quickbite_ss09_bai03_test"
+    SPRING_DATASOURCE_USERNAME: "ci_ss09_bai03"
+    SPRING_DATASOURCE_PASSWORD: "$POSTGRES_PASSWORD"
+    SPRING_PROFILES_ACTIVE: "ci-test"
+  script:
+    - export JWT_SECRET_KEY="$(head -c 48 /dev/urandom | base64 | tr -d '\n')"
+    - ./gradlew test
+    - bash scripts/verify-test-results.sh
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - build/test-results/test/*.xml
+    paths:
+      - build/reports/tests/test/
+      - build/test-results/test/*.xml
+    expire_in: 1 day
+
+build_job:
+  stage: build
+  timeout: 15 minutes
+  dependencies: []
+  script:
+    - ./gradlew build -x test
+    - ls -lh build/libs/
+    - sha256sum build/libs/*.jar | tee build/libs/SHA256SUMS
+    - bash scripts/verify-artifact.sh build/libs/user-service.jar "$(sha256sum build/libs/user-service.jar | cut -d ' ' -f 1)"
+  artifacts:
+    paths:
+      - build/libs/*.jar
+      - build/libs/SHA256SUMS
+    expire_in: 1 day
+    when: on_success
