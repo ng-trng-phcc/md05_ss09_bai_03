@@ -4,6 +4,7 @@
 - Project-scoped GitLab CI Lint static validation: `valid: true`, no syntax/schema errors or warnings. Static validation merged the configuration into the expected two declared stages plus GitLab built-in `.pre`/`.post` stages.
 - Actual first push pipeline: [3247471403](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03/-/pipelines/3247471403), commit `de53ad1721b4dbfe75f13c958fc3f83f91cb9d22`. API says `failed`; `started_at=null`; `finished_at=2026-12-25T17:13:16.273Z`; Jobs API `[]`. This is a pre-run account restriction, not a test-stage failure or proof of the gate.
 - CI Lint dry-run/simulation on `main`: rejected with actual error `Identity verification is required in order to run CI jobs`; returned `jobs: []`. No successful test/build job IDs or stage timestamps exist.
+- Final submitted commit pipeline: [3247489982](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03/-/pipelines/3247489982), final submitted SHA `0dd37de93de37fc1c8572a0cb965325d0c1f3a84`; `started_at=null`, `finished_at=2026-12-25T17:23:47.329Z`, Jobs API `[]`.
 - Negative verification: not yet performed. Do not state a job was skipped unless an actual pipeline includes a failed `test_job` and skipped `build_job`.
 - Restoration commit/pipeline: not yet created/verified.
 
