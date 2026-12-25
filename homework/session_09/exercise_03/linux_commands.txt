@@ -45,10 +45,14 @@ DOCKER_HOST=unix:///run/user/1000/docker.sock docker run -d --name rikkei-ss09-b
 DOCKER_HOST=unix:///run/user/1000/docker.sock docker run --rm --network rikkei-ss09-bai03-net -e SPRING_DATASOURCE_URL=<job-local postgres JDBC URL> -e SPRING_DATASOURCE_USERNAME=<disposable> -e SPRING_DATASOURCE_PASSWORD=<redacted disposable> -e SPRING_PROFILES_ACTIVE=ci-test -e JWT_SECRET_KEY=<ephemeral generated, never saved> -v /home/white_ember/DevOps-Lab/md05_ss09_bai_03:/home/gradle/project -w /home/gradle/project gradle:9.5.1-jdk17@sha256:1d769ab80e82b12346e106ad8536a8f659d02167089bebef44448311ee6fb16f bash -lc 'chmod +x ./gradlew && java -version && ./gradlew test && bash scripts/verify-test-results.sh'
 
 [GitLab API — CI lint, project context]
-glab api projects/90740665/ci/lint --method POST --form 'content=<contents of .gitlab-ci.yml>'
-# Initial project-scoped static API call returned valid=true, no errors/warnings. A simulation against the not-yet-created main ref returned `Reference not found`; repeat after push.
+glab api projects/90740665/ci/lint --method POST --field "content=$(cat .gitlab-ci.yml)"
+# Initial project-scoped static API call returned valid=true, no errors/warnings.
+glab ci lint .gitlab-ci.yml -R ng-trng-phcc/md05_ss09_bai_03
+# Actual result: Validating... CI/CD YAML is valid!
+glab api projects/90740665/ci/lint --method POST --field "content=$(cat .gitlab-ci.yml)" --field dry_run=true --field ref=main --field include_jobs=true
+# After pushing main the actual simulation error was: Identity verification is required in order to run CI jobs; jobs=[].
 
-[GitLab job environment — configured CI commands]
+[GitLab job environment — commands configured in YAML; not executed because GitLab rejected job creation]
 java -version
 chmod +x ./gradlew
 export GRADLE_USER_HOME="$CI_PROJECT_DIR/.gradle"
@@ -60,18 +64,18 @@ ls -lh build/libs/
 sha256sum build/libs/*.jar
 bash scripts/verify-artifact.sh build/libs/user-service.jar '<same-build-job-sha256>'
 
-[Pending — execute only when public/private repository and CI compute restrictions permit]
-git add .
-git commit -m '25-12-26 | md05_ss09_bài_03 | implement PostgreSQL integration CI'
-git push -u gitlab main
-# inspect actual pipelines/jobs, GitLab account restrictions, logs, timings, artifacts, and remote artifact checksum
-# optional intentional failing test commit; remove via separate restoration commit, no history rewrite
-# final evidence/docs commit: exact message '25-12-26 | md05_ss09_bài_03'
-git push origin main
-git push gitlab main
-# verify exact final HEADs; create public GitHub repository only after final security review
-# publish ss09-bai-03 GitHub Release only with artifacts fetched from verified remote GitLab job
+[Physical workstation — actual GitHub/GitLab publication status]
+gh repo create ng-trng-phcc/md05_ss09_bai_03 --public --description '<assignment description>'
+git push -u origin main
+# Remote GitLab transport initially rejected SSH. A scoped one-command helper used the existing glab OAuth login:
+GIT_TERMINAL_PROMPT=0 git -c credential.helper='!glab auth git-credential' push -u gitlab main
+glab api projects/90740665/pipelines?per_page=5
+glab api projects/90740665/pipelines/3247471403
+glab api projects/90740665/pipelines/3247471403/jobs
+# Actual pipeline 3247471403 failed before start; started_at=null, finish timestamp returned, jobs=[].
+# Dry-run CI Lint and pipeline creation were blocked by GitLab identity verification, NOT by YAML.
+# The final exact-message commit is pushed to both remotes; no Release or remote artifact is claimed.
 
-[Cleanup — assignment-specific resources only; pending local test completion]
+[Cleanup — assignment-specific resources only; execute after final local tests/evidence]
 DOCKER_HOST=unix:///run/user/1000/docker.sock docker rm -f rikkei-ss09-bai03-postgres
 DOCKER_HOST=unix:///run/user/1000/docker.sock docker network rm rikkei-ss09-bai03-net

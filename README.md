@@ -86,9 +86,9 @@ Unit Tests có thể dùng mock; Integration Tests ở `PostgreSqlRepositoryInte
 
 ## CI/artifact state
 
-GitLab project namespace `ng-trng-phcc`: https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03 . Project-scoped CI Lint đã trả `valid: true`, no errors/warnings. GitLab SS09-01 từng chặn runner job do `Identity verification is required in order to run CI jobs`; remote pipeline/runtime/artifacts không được coi là pass nếu account gate chưa giải quyết. Pipeline URL, test counts, remote artifact/hash, negative verification, screenshots và Release sẽ chỉ được thêm sau authentic execution. Lint success/local test không thay thế GitLab runner proof.
+GitLab project namespace `ng-trng-phcc`: https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03 . Project-scoped static CI Lint trả `valid: true`, không lỗi/cảnh báo. Pipeline thật [3247471403](https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03/-/pipelines/3247471403) bị từ chối trước runner execution; `started_at=null`, Jobs API rỗng. CI Lint simulation trả `Identity verification is required in order to run CI jobs`. Vì vậy remote test/build/one-day artifact và negative gate chưa được thực thi; account owner phải hoàn tất GitLab identity verification. Local Docker tests/build pass không phải remote CI proof. Không có runtime screenshot/artifact/Release giả lập.
 
-`artifacts.paths: build/libs/*.jar` chọn JAR files; `expire_in: 1 day` là retention configuration, không nhất thiết xóa đúng sau 24h do keep-latest successful artifact setting. Artifact phục vụ phân phối outputs, khác cache dependencies. Remote JAR hash/checksum chỉ ghi sau khi cùng job tạo checksum và artifact thật được tải về.
+`artifacts.paths: build/libs/*.jar` chọn JAR files; `expire_in: 1 day` là retention configuration, không nhất thiết xóa đúng sau 24h do keep-latest successful artifact setting. Artifact phục vụ phân phối outputs, khác cache dependencies. Chỉ biết local JAR preflight hash `6e213710bc5b7eab74e5d5f3977a2ac23380c5bfbe00225a90f21685e131b596`; không phải remote. Remote JAR/checksum và Release yêu cầu chạy được GitLab job trước.
 
 ## Local reproduction
 
@@ -110,4 +110,5 @@ No H2 fallback; không dùng database thật. Sau preflight xóa đúng containe
 - [Gate verification](docs/ci-gate-verification.md)
 - [Artifact verification](docs/artifact-verification.md)
 - [Executed command record](homework/session_09/exercise_03/linux_commands.txt)
-- Authentic screenshots will be listed here only if captured from actual UI/job evidence; none fabricated.
+- Screenshot status: the requested GitLab runtime/job/artifact screenshots are not applicable/available because no runner job could be created. No screenshots were fabricated.
+- See the verified local PostgreSQL 14.25 preflight and the actual GitLab identity-verification blocker in the reports.

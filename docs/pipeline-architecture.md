@@ -16,4 +16,4 @@ Build artifact là `build/libs/*.jar` cộng checksum, `expire_in: 1 day`, `when
 
 ## Kết quả execution
 
-CI Lint được gọi bằng API project context `90740665` và trả `valid: true`, zero errors/warnings lúc tạo implementation. Job runtime, stage timestamps, logs, artifact upload/download, remote checksum và screenshots chưa được coi là thành công cho tới khi quan sát được GitLab job thực chạy. Local Docker execution là preflight riêng, không thay thế GitLab.
+CI Lint static được gọi bằng API project context `90740665` và trả `valid: true`, zero errors/warnings. Sau push, pipeline `3247471403` URL `https://gitlab.com/ng-trng-phcc/md05_ss09_bai_03/-/pipelines/3247471403` fail trước khi bắt đầu; `started_at=null`, Jobs API rỗng. Dry-run CI Lint trả nguyên văn `Identity verification is required in order to run CI jobs`. Không có runner identity/executor, job logs, remote test/build, timestamps, artifact upload/download, remote checksum hoặc screenshot runtime. Local Docker execution là preflight riêng, không thay thế GitLab; account holder phải hoàn tất identity verification để tiếp tục.

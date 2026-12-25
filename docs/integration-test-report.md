@@ -23,5 +23,6 @@ Pre-existing `UserServiceApplicationTests.contextLoads` is retained and runs aga
 - Test class names: `PostgreSqlRepositoryIntegrationTest`, plus preserved `UserServiceApplicationTests`.
 - Physical-workstation disposable-container preflight: 6 total, 6 passed, 0 failures, 0 errors, 0 skipped; all five required DB tests plus the retained context test executed. This is local evidence only, not GitLab runner evidence.
 - Verified test report evidence: PostgreSqlRepositoryIntegrationTest.xml (5/5); UserServiceApplicationTests.xml (1/1). Actual JDBC identity `POSTGRES_VERIFIED product=PostgreSQL major=14 server_version_num=140025 database=quickbite_ss09_bai03_test`. Job logs were not captured from GitLab.
+- GitLab remote test execution: BLOCKED before runner allocation. Pipeline `3247471403` has no jobs; the CI-Lint dry-run returns the account identity-verification error. Do not infer remote test success from the local preflight.
 
 Limitations: this focused suite tests selected persistence, derived queries, existing uniqueness and wallet behavior; it does not establish complete business correctness, concurrency, REST/API behavior, migration compatibility (application uses Hibernate schema generation, no Flyway/Liquibase found), performance or full deployment correctness.

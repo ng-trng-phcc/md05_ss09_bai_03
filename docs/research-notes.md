@@ -33,3 +33,8 @@ Ngày kiểm tra: 26-12-2026. Ứng dụng là QuickBite `user-service`; không 
 14. Spring Boot 4.1 testing: https://docs.spring.io/spring-boot/4.1/reference/testing/
 15. Spring Boot 4.1 test slices/@DataJpaTest: https://docs.spring.io/spring-boot/4.1/appendix/test-auto-configuration/slices.html
 16. Spring Boot 4.1 SQL and datasource: https://docs.spring.io/spring-boot/4.1/reference/data/sql.html
+
+
+## Actual runner gate at final verification
+
+After project creation and push, static `glab ci lint` succeeded, but the GitLab CI Lint simulation rejected job creation with `Identity verification is required in order to run CI jobs`. Actual push pipeline `3247471403` failed with `started_at=null` and no jobs. Hosted shared runner inventory being online does not override the account-level restriction. Manual identity verification by the GitLab account owner is required; no purchase or workaround was used.
