@@ -74,7 +74,7 @@ glab api projects/90740665/pipelines/3247471403
 glab api projects/90740665/pipelines/3247471403/jobs
 # Actual pipeline 3247471403 failed before start; started_at=null, finish timestamp returned, jobs=[].
 # Dry-run CI Lint and pipeline creation were blocked by GitLab identity verification, NOT by YAML.
-# The final exact-message commit is pushed to both remotes. Its pipeline 3247489982 (SHA 0dd37de93de37fc1c8572a0cb965325d0c1f3a84) also failed before start with started_at=null and zero jobs. No Release/remote artifact is claimed.
+# The final exact-message commit is pushed to both remotes. Its latest pipeline 3247493900 (SHA 5ac84179a33e59693c280270c562448e4f8fa6c0) failed before start with zero jobs; preceding pipeline 3247489982 had started_at=null and zero jobs. No Release/remote artifact is claimed.
 
 [Physical workstation — isolated resource cleanup]
 DOCKER_HOST=unix:///run/user/1000/docker.sock docker rm -f rikkei-ss09-bai03-postgres
